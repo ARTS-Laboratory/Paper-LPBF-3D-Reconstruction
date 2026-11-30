@@ -36,11 +36,21 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # ========================= SETTINGS ====================================
-IMAGE_DIR = Path(r"C:\Users\killedar\OneDrive - University of South Carolina\GitHub\Paper-LPBF-3D-Reconstruction\Test_01\processed")
-REFERENCE_IMAGE = Path(r"C:\Users\killedar\OneDrive - University of South Carolina\GitHub\Paper-LPBF-3D-Reconstruction\Codes\Thin_wall_drift_tracking\Edge_tracking_output_0.9mm\reference_0.9mm.png")
-EDGE_CSV = (Path.home() / "LPBF_Tracking_3D" / "Edge_tracking_output_0.9mm"
-            / "measured_3d_STEP_reconstruction" / "reconstruction_edge_profiles.csv")
-OUTPUT_DIR = Path.home() / "LPBF_Horizontal_Edge_Pixel_Profiles"
+# Your project and 0.2-mm specimen folders.
+PROJECT_ROOT = Path(r"C:\Paper-LPBF-3D-Reconstruction")
+WALL_OUTPUT_DIR = (PROJECT_ROOT / "Codes" / "Thin_wall_drift_tracking"
+                   / "Edge_tracking_output_0.2mm")
+
+# Change IMAGE_DIR only if the original optical_*.png files are elsewhere.
+IMAGE_DIR = PROJECT_ROOT / "Test_01" / "processed"
+REFERENCE_IMAGE = WALL_OUTPUT_DIR / "reference_0.2mm.png"
+EDGE_CSV = (WALL_OUTPUT_DIR / "LPBF_3D_Reconstruction"
+            / "measured_3d_STEP_reconstruction"
+            / "reconstruction_edge_profiles.csv")
+
+# All resulting CSVs/plots will be placed in a NEW folder inside
+# Edge_tracking_output_0.2mm, keeping the existing files separate.
+OUTPUT_DIR = WALL_OUTPUT_DIR / "rotated_edge_pixel_profiles"
 
 MODE = "csv"             # 'csv' for all 40 images; 'manual' for one image
 EXPECTED_LAYERS = 40
