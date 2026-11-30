@@ -1,0 +1,9 @@
+Reference file: C:\Paper-LPBF-3D-Reconstruction\Codes\Thin_wall_drift_tracking\Edge_tracking_output_0.2mm\reference_0.2mm.png
+Reference x/y slope: -0.3617429101
+OpenCV CCW rotation angle: +19.887231 deg
+Sampling: cv2.INTER_NEAREST (preserves integer codes)
+Image original shape: (3648, 5472)
+Source bits: 12
+Input right shift: 4
+Scanned images: 40
+Coordinates from reconstruction_edge_profiles.csv interpreted as V2 deskewed pixels.
