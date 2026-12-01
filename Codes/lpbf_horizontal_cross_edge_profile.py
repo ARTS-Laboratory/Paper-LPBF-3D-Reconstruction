@@ -39,18 +39,20 @@ import matplotlib.pyplot as plt
 # Your project and 0.2-mm specimen folders.
 PROJECT_ROOT = Path(r"C:\Paper-LPBF-3D-Reconstruction")
 WALL_OUTPUT_DIR = (PROJECT_ROOT / "Codes" / "Thin_wall_drift_tracking"
-                   / "Edge_tracking_output_0.2mm")
+                   / "Edge_tracking_output_1mm")
 
 # Change IMAGE_DIR only if the original optical_*.png files are elsewhere.
 IMAGE_DIR = PROJECT_ROOT / "Test_01" / "processed"
-REFERENCE_IMAGE = WALL_OUTPUT_DIR / "reference_0.2mm.png"
+REFERENCE_IMAGE = WALL_OUTPUT_DIR / "reference_1mm.png"
 EDGE_CSV = (WALL_OUTPUT_DIR / "LPBF_3D_Reconstruction"
             / "measured_3d_STEP_reconstruction"
             / "reconstruction_edge_profiles.csv")
 
 # All resulting CSVs/plots will be placed in a NEW folder inside
-# Edge_tracking_output_0.2mm, keeping the existing files separate.
-OUTPUT_DIR = WALL_OUTPUT_DIR / "rotated_edge_pixel_profiles"
+# Edge_tracking_output_1mm, keeping the existing files separate.
+#OUTPUT_DIR = WALL_OUTPUT_DIR / "Edge_pixel_profiles"
+OUTPUT_DIR = Path(r"C:\Paper-LPBF-3D-Reconstruction\Codes\Thin_wall_drift_tracking\Edge_tracking_output_1mm/Edge_pixel_profiles")
+
 
 MODE = "csv"             # 'csv' for all 40 images; 'manual' for one image
 EXPECTED_LAYERS = 40
@@ -330,21 +332,21 @@ def overlay_preview(img, points, layer, out, half):
         raise OSError("Unable to save scanline preview PNG")
 
 
-def plot_heatmap(stack, distances, side, out):
-    if len(stack) < 2:
-        return
-    vals = np.asarray(stack, dtype=float)
-    fig, ax = plt.subplots(figsize=(9, 6))
-    im = ax.imshow(vals, aspect="auto", interpolation="nearest", origin="lower",
-                   extent=(distances[0]-0.5, distances[-1]+0.5, 0.5, len(vals)+0.5),
-                   cmap="viridis")
-    ax.axvline(0, color="white", ls="--", lw=1)
-    ax.set(xlabel="Distance across detected edge (px; negative=powder)",
-           ylabel="Sorted optical frame index", title=f"{side.capitalize()} edge: ROTATED PNG pixel values across layers")
-    fig.colorbar(im, ax=ax, label=f"{SOURCE_BITS}-bit ADC count")
-    fig.tight_layout()
-    fig.savefig(out / f"{side}_scanline_intensity_heatmap_across_layers.png", dpi=200)
-    plt.close(fig)
+# def plot_heatmap(stack, distances, side, out):
+#     if len(stack) < 2:
+#         return
+#     vals = np.asarray(stack, dtype=float)
+#     fig, ax = plt.subplots(figsize=(9, 6))
+#     im = ax.imshow(vals, aspect="auto", interpolation="nearest", origin="lower",
+#                    extent=(distances[0]-0.5, distances[-1]+0.5, 0.5, len(vals)+0.5),
+#                    cmap="viridis")
+#     ax.axvline(0, color="white", ls="--", lw=1)
+#     ax.set(xlabel="Distance across detected edge (px; negative=powder)",
+#            ylabel="Sorted optical frame index", title=f"{side.capitalize()} edge: ROTATED PNG pixel values across layers")
+#     fig.colorbar(im, ax=ax, label=f"{SOURCE_BITS}-bit ADC count")
+#     fig.tight_layout()
+#     fig.savefig(out / f"{side}_scanline_intensity_heatmap_across_layers.png", dpi=200)
+#     plt.close(fig)
 
 
 def main():
@@ -465,24 +467,24 @@ def main():
         writer.writeheader()
         writer.writerows(metrics)
 
-    if mode == "csv":
-        for side in ("left", "right"):
-            plot_heatmap(stack[side], dist, side, OUTPUT_DIR)
-        fig, ax = plt.subplots(figsize=(9, 4.8))
-        for side in ("left", "right"):
-            subset = [r for r in metrics if r["side"] == side]
-            ax.plot([r["layer"] for r in subset],
-                    [r["inside_minus_outside_adc12_counts"] for r in subset],
-                    "o-", markersize=3, label=f"{side.capitalize()} boundary")
-        ax.axhline(0, color="gray", lw=1)
-        ax.set(xlabel="Sorted optical image index",
-               ylabel="Inside - outside intensity (12-bit ADC counts)",
-               title="Rotated wall: cross-edge intensity contrast across layers")
-        ax.legend()
-        ax.grid(alpha=0.25)
-        fig.tight_layout()
-        fig.savefig(OUTPUT_DIR / "rotated_edge_contrast_across_layers.png", dpi=200)
-        plt.close(fig)
+    #if mode == "csv":
+        #for side in ("left", "right"):
+            #plot_heatmap(stack[side], dist, side, OUTPUT_DIR)
+        #fig, ax = plt.subplots(figsize=(9, 4.8))
+        # for side in ("left", "right"):
+        #     subset = [r for r in metrics if r["side"] == side]
+        #     ax.plot([r["layer"] for r in subset],
+        #             [r["inside_minus_outside_adc12_counts"] for r in subset],
+        #             "o-", markersize=3, label=f"{side.capitalize()} boundary")
+        # ax.axhline(0, color="gray", lw=1)
+        # ax.set(xlabel="Sorted optical image index",
+        #        ylabel="Inside - outside intensity (12-bit ADC counts)",
+        #        title="Rotated wall: cross-edge intensity contrast across layers")
+        # ax.legend()
+        # ax.grid(alpha=0.25)
+        # fig.tight_layout()
+        # fig.savefig(OUTPUT_DIR / "rotated_edge_contrast_across_layers.png", dpi=200)
+        # plt.close(fig)
 
     (OUTPUT_DIR / "rotation_metadata.txt").write_text(
         f"Reference file: {REFERENCE_IMAGE}\n"
