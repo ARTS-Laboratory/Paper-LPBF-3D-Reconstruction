@@ -1,0 +1,3 @@
+category,number_of_shifts,possible_shifts,mean_signed_shift_mm,mean_absolute_shift_mm,definition
+all_finite,36,39,0.0028769841269841267,0.03422619047619048,Incremental displacement from the immediately preceding frame
+automatically_accepted,35,39,-0.00020408163265306142,0.032040816326530615,Incremental displacement from the immediately preceding frame
