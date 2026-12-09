@@ -6,3 +6,5 @@ Edge tracking+3D_reconstruction_V2.py : Image roatation logic corrected. The cha
 
 
 Edge tracking+3D_reconstruction_V3.py : All the post processing images are stored in the 16bit format and 600dpi. Thickness of the red, blue and green lines is increased to make it visible in edge overlays. 
+
+Edge tracking+3D_reconstruction_V4.py : Edge overlay images are stored in a panel containing 10 layers per image panel.
