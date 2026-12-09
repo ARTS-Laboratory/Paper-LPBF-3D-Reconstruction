@@ -1,0 +1,11 @@
+Geometric correction: true rigid rotation (not shear)
+Original fitted dx/dy = -0.2949335217
+OpenCV CCW rotation angle (degrees) = +16.4325551685
+Original width estimate (horizontal px) = 47.000000
+Rotated width estimate (perpendicular px) = 45.080210
+Rotated reference center x (px) = 3033.284045
+Rotated reference y interval [start,end) = [1464,3717)
+Physical transverse scale (mm/rotated px) = 0.0133096098
+Physical longitudinal scale (mm/rotated px) = 0.0177619893
+Image interpolation = 1 (OpenCV flag)
+WARNING: INTER_LINEAR interpolates intensity levels; raw source PNG is unchanged.

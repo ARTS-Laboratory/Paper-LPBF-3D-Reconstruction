@@ -1,0 +1,7 @@
+Exported CAD B-rep solid: valid=True, solids=1, faces=6, volume=29.855714 mm^3, height=1.2000 mm, length=40.0000 mm, width envelope=1.0455 mm
+Nominal width used for approximate transverse calibration and reference width constraints.
+Current-vs-previous-layer global tracking and width/gradient penalties retained.
+The mean of each refined contour is anchored to its global measured edge.
+Smooth spline loft exported as one CAD STEP B-rep (no STL).
+Rigid rotation uses common reference angle for all layers.
+No stationary-background registration: camera motion can imitate wall drift.
