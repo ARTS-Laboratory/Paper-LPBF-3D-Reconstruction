@@ -35,6 +35,40 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
+# =================== PUBLICATION FIGURE SETTINGS ==========================
+# These settings affect only saved presentation figures and annotations.
+# Original 12-bit optical measurements and full rotated scientific images
+# remain at native pixel resolution to avoid altering the sensor data.
+FIGURE_SIZE_IN = (3, 2)             # width x height in inches
+FIGURE_DPI = 600                       # saved PNGs: 1200 x 800 pixels
+FONT_FAMILY = 'Times New Roman'         # installed on standard Windows systems
+FONT_SIZE_PT = 9
+AXIS_LABEL_FONT_SIZE_PT = 9
+LEGEND_FONT_SIZE_PT = 7
+TITLE_FONT_SIZE_PT = 8
+TICK_FONT_SIZE_PT = 9
+
+plt.rcParams.update({
+    'font.family': FONT_FAMILY,
+    'font.size': FONT_SIZE_PT,
+    'axes.labelsize': AXIS_LABEL_FONT_SIZE_PT,
+    'axes.titlesize': TITLE_FONT_SIZE_PT,
+    'xtick.labelsize': TICK_FONT_SIZE_PT,
+    'ytick.labelsize': TICK_FONT_SIZE_PT,
+    'legend.fontsize': LEGEND_FONT_SIZE_PT,
+    'figure.dpi': FIGURE_DPI,
+    'savefig.dpi': FIGURE_DPI,
+})
+
+
+def finish_and_save_plot(fig, output_path):
+    """Use exactly 3 x 2 inches / 400 dpi; do not use bbox_inches='tight'."""
+    # Manual layout is more predictable than tight_layout for a small page.
+    fig.subplots_adjust(left=0.19, right=0.97, bottom=0.20, top=0.95)
+    fig.savefig(str(output_path), dpi=FIGURE_DPI, facecolor='white')
+    plt.close(fig)
+# ========================================================================
+
 # ========================= SETTINGS ====================================
 # Your project and 0.2-mm specimen folders.
 PROJECT_ROOT = Path(r"C:\Paper-LPBF-3D-Reconstruction")
@@ -268,21 +302,23 @@ def contrast_gradient(values, distances):
     return contrast, grad
 
 
-def plot_line_profile(d, v, layer, side, name, out, origin=None):
-    fig, ax = plt.subplots(figsize=(8.0, 4.5))
-    ax.plot(d, v, "o-", markersize=3, linewidth=1.5)
-    ax.axvline(0, color="red", ls="--", lw=1.2, label="Detected edge")
-    ax.set(xlabel="Horizontal distance from edge on ROTATED image (pixels; negative=powder)",
-           ylabel=f"{SOURCE_BITS}-bit ADC count (nearest-neighbor rotation)",
-           title=f"Layer {layer:02d} - {side.capitalize()} edge, rotated image")
-    ax.grid(alpha=0.25)
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(out / f"layer_{layer:02d}_{side}_horizontal_pixel_profile.png", dpi=220)
-    plt.close(fig)
+# def plot_line_profile(d, v, layer, side, name, out, origin=None):
+#     """3 x 2 inch, 400 dpi; all Matplotlib lettering uses Times New Roman."""
+#     fig, ax = plt.subplots(figsize=FIGURE_SIZE_IN, dpi=FIGURE_DPI)
+#     ax.plot(d, v, "o-", markersize=2.5, linewidth=1.0)
+#     ax.axvline(0, color="red", ls="--", lw=0.9, label="Detected edge")
+#     ax.set_xlabel("distance from edge (pixels)", fontsize=AXIS_LABEL_FONT_SIZE_PT)
+#     ax.set_ylabel(f"{SOURCE_BITS}-bit ADC count", fontsize=AXIS_LABEL_FONT_SIZE_PT)
+#     ax.set_title(f"Layer {layer:02d} - {side.capitalize()} edge", fontsize=TITLE_FONT_SIZE_PT)
+#     ax.tick_params(axis='both', labelsize=TICK_FONT_SIZE_PT)
+#     ax.grid(alpha=0.25, linewidth=0.5)
+#     ax.legend(fontsize=LEGEND_FONT_SIZE_PT, loc='best', frameon=True)
+#     finish_and_save_plot(fig,
+#         out / f"layer_{layer:02d}_{side}_horizontal_pixel_profile.png")
 
 
 def plot_bitdepth(d, adc_values, layer, side, out):
+    """Compare quantization levels without changing the source 12-bit ADC data."""
     if not SIMULATE_BIT_DEPTH:
         return
     qmax = (1 << SOURCE_BITS) - 1
@@ -291,22 +327,26 @@ def plot_bitdepth(d, adc_values, layer, side, out):
             f"Values exceed SOURCE_BITS={SOURCE_BITS} after INPUT_RIGHT_SHIFT={INPUT_RIGHT_SHIFT}. "
             "Check bit alignment; do not rescale each image independently."
         )
-    fig, ax = plt.subplots(figsize=(8.0, 4.5))
+    fig, ax = plt.subplots(figsize=FIGURE_SIZE_IN, dpi=FIGURE_DPI)
     for bits in TARGET_BITS:
         if bits > SOURCE_BITS or bits <= 0:
             continue
         drop = SOURCE_BITS - bits
         reduced = (adc_values >> drop) << drop if drop else adc_values.copy()
-        ax.step(d, reduced, where="mid", label=f"{bits}-bit", alpha=0.8)
-    ax.axvline(0, color="gray", ls="--", lw=1)
-    ax.set(xlabel="Distance from edge (px; negative=powder, positive=wall)",
-           ylabel=f"Grayscale intensity (original {SOURCE_BITS}-bit ADC count scale)",
-           title=f"Layer {layer:02d} - {side.capitalize()} rotated boundary: quantized profiles")
-    ax.legend(ncol=3)
-    ax.grid(alpha=0.25)
-    fig.tight_layout()
-    fig.savefig(out / f"layer_{layer:02d}_{side}_bitdepth_line_profiles.png", dpi=220)
-    plt.close(fig)
+        ax.step(d, reduced, where="mid", label=f"{bits}-bit", alpha=0.85, linewidth=1.0)
+    ax.axvline(0, color="gray", ls="--", lw=0.8)
+    ax.set_ylim(2000, 4500)
+    ax.set_xlabel("distance from edge (pixels)", fontsize=AXIS_LABEL_FONT_SIZE_PT)
+    ax.set_ylabel(f"greyscale intensity ( {SOURCE_BITS}-bit)", fontsize=AXIS_LABEL_FONT_SIZE_PT)
+    #ax.set_title(f"Layer {layer:02d} - {side.capitalize()} edge: bit depth",
+                 #fontsize=TITLE_FONT_SIZE_PT)
+    ax.tick_params(axis='both', labelsize=TICK_FONT_SIZE_PT)
+    ax.legend(ncol=3, fontsize=LEGEND_FONT_SIZE_PT, edgecolor="black",
+              loc='upper left', frameon=True, columnspacing=0.5,
+              handlelength=1.2, handletextpad=0.35, borderpad=0.2)
+    ax.grid(alpha=0.25, linewidth=0.5)
+    finish_and_save_plot(fig,
+        out / f"layer_{layer:02d}_{side}_bitdepth_line_profiles.png")
 
 
 def overlay_preview(img, points, layer, out, half):
@@ -321,32 +361,30 @@ def overlay_preview(img, points, layer, out, half):
     lo, hi = np.percentile(patch, [1, 99])
     view = np.clip((patch.astype(np.float32) - float(lo)) * (255.0 / max(float(hi-lo), 1)), 0, 255).astype(np.uint8)
     view = cv2.cvtColor(view, cv2.COLOR_GRAY2BGR)
+    labels = []
     for side, (ex, ey) in points.items():
         xx = int(round(ex - x0))
         yy = int(round(ey - y0))
         cv2.line(view, (xx-half, yy), (xx+half, yy), (0, 0, 255), 2)
         cv2.circle(view, (xx, yy), 3, (0, 255, 0), -1)
-        cv2.putText(view, side, (max(0, xx-20), max(12, yy-8)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 0, 255), 1)
-    if not cv2.imwrite(str(out / f"layer_{layer:02d}_red_scanlines_on_rotated_crop.png"), view):
-        raise OSError("Unable to save scanline preview PNG")
+        labels.append((side, max(0, xx-20), max(12, yy-8)))
 
+    # Display-only scanline preview on an exact 3 x 2 in / 400-dpi canvas.
+    # Use Matplotlib text rather than cv2.putText (Hershey, not Times New Roman).
+    # The preview is already contrast-stretched 8-bit; original uint16 sensor
+    # data and all line-scan calculations remain completely unchanged.
+    fig = plt.figure(figsize=FIGURE_SIZE_IN, dpi=FIGURE_DPI, facecolor='white')
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.imshow(cv2.cvtColor(view, cv2.COLOR_BGR2RGB),
+              interpolation='nearest', aspect='equal')
+    for side, xx, yy in labels:
+        ax.text(xx, yy, side, color='red', fontsize=7,
+                fontfamily=FONT_FAMILY, va='bottom', ha='center')
+    ax.set_axis_off()
+    fig.savefig(out / f"layer_{layer:02d}_red_scanlines_on_rotated_crop.png",
+                dpi=FIGURE_DPI, facecolor='white')
+    plt.close(fig)
 
-# def plot_heatmap(stack, distances, side, out):
-#     if len(stack) < 2:
-#         return
-#     vals = np.asarray(stack, dtype=float)
-#     fig, ax = plt.subplots(figsize=(9, 6))
-#     im = ax.imshow(vals, aspect="auto", interpolation="nearest", origin="lower",
-#                    extent=(distances[0]-0.5, distances[-1]+0.5, 0.5, len(vals)+0.5),
-#                    cmap="viridis")
-#     ax.axvline(0, color="white", ls="--", lw=1)
-#     ax.set(xlabel="Distance across detected edge (px; negative=powder)",
-#            ylabel="Sorted optical frame index", title=f"{side.capitalize()} edge: ROTATED PNG pixel values across layers")
-#     fig.colorbar(im, ax=ax, label=f"{SOURCE_BITS}-bit ADC count")
-#     fig.tight_layout()
-#     fig.savefig(out / f"{side}_scanline_intensity_heatmap_across_layers.png", dpi=200)
-#     plt.close(fig)
 
 
 def main():
@@ -447,7 +485,7 @@ def main():
                             item[f"sim_{bits}bit_on_12bit_scale"] = int((int(aa) >> drop) << drop)
                 all_samples.append(item)
             if layer in PLOT_LAYERS or mode == "manual":
-                plot_line_profile(dist, adc, layer, side, file.name, OUTPUT_DIR)
+                #plot_line_profile(dist, adc, layer, side, file.name, OUTPUT_DIR)
                 plot_bitdepth(dist, adc, layer, side, OUTPUT_DIR)
             stack[side].append(adc)
         processed += 1
@@ -470,7 +508,7 @@ def main():
     #if mode == "csv":
         #for side in ("left", "right"):
             #plot_heatmap(stack[side], dist, side, OUTPUT_DIR)
-        #fig, ax = plt.subplots(figsize=(9, 4.8))
+        #fig, ax = plt.subplots(figsize=FIGURE_SIZE_IN, dpi=FIGURE_DPI)
         # for side in ("left", "right"):
         #     subset = [r for r in metrics if r["side"] == side]
         #     ax.plot([r["layer"] for r in subset],
@@ -483,7 +521,7 @@ def main():
         # ax.legend()
         # ax.grid(alpha=0.25)
         # fig.tight_layout()
-        # fig.savefig(OUTPUT_DIR / "rotated_edge_contrast_across_layers.png", dpi=200)
+        # fig.savefig(OUTPUT_DIR / "rotated_edge_contrast_across_layers.png", dpi=FIGURE_DPI)
         # plt.close(fig)
 
     (OUTPUT_DIR / "rotation_metadata.txt").write_text(
